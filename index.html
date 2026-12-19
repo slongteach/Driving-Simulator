@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三寶駕駛模擬器</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#142329;color:white;font:14px system-ui,'Microsoft JhengHei',sans-serif;user-select:none;overflow:hidden}
+#app,#loading{position:fixed;inset:0}canvas{display:block;cursor:grab}canvas:active{cursor:grabbing}
+header,footer,#dash,#credit{position:fixed;display:flex;align-items:center;background:#101d24df;border:1px solid #ffffff30;border-radius:12px;backdrop-filter:blur(8px)}
+header{left:22px;top:20px;gap:14px;padding:10px 14px}strong{font-size:16px;letter-spacing:1px}#street{color:#d4e1e5;border-left:1px solid #ffffff42;padding-left:14px}
+nav{position:fixed;right:22px;top:20px;display:flex;gap:3px;background:#101d24eb;border-radius:12px;padding:5px;align-items:center}
+nav span{padding:0 10px;color:#ced9df}button{color:white;background:none;border:0;padding:7px 13px;border-radius:8px;cursor:pointer}button:hover{background:#41505a}button[aria-pressed=true]{background:#7fe3c6;color:#092c29}
+footer{bottom:18px;right:20px;padding:10px 15px;gap:9px;font-size:12px}kbd{font:600 12px system-ui;color:#9ce9d4}
+#dash{left:22px;bottom:18px;padding:10px 18px;gap:14px;font-variant-numeric:tabular-nums}
+#speed{font-size:40px;font-weight:600;line-height:1.15;min-width:2ch;text-align:right}small{color:#cbdbde}#gear{color:#82edcf;font-size:18px}
+i{font-style:normal;font-size:24px;color:#617477}i.on{color:#71ff9a;text-shadow:0 0 9px #49ec88}
+#credit{bottom:78px;right:20px;font-size:11px;padding:4px 8px;color:white;text-decoration:none}
+#loading{z-index:20;padding:24px;background:#13232b;display:grid;place-content:center;gap:15px;justify-items:start}#loading strong{font-size:clamp(24px,4vw,36px)}#stage{max-width:34em}#retryLoad{background:#7fe3c6;color:#092c29;font-size:16px}
+progress{width:min(310px,80vw);accent-color:#7fe3c6}#loading[hidden]{display:none}
+@media(max-width:1080px){footer{max-width:55vw;flex-wrap:wrap}#credit{bottom:100px}#street{display:none}}
+</style><script>
+// Guard the initial module too. Its own catch handler cannot run if the script is missing.
+window.gameLoad=(()=>{
+  let status='pending';
+  const timer=setTimeout(()=>fail('載入逾時，請檢查連線後重試。',new Error('Startup exceeded 90 seconds')),90000);
+  function fail(message,error){
+    console.error('遊戲啟動失敗',error);
+    if(status!=='pending')return;
+    status='failed';clearTimeout(timer);
+    const show=()=>{
+      document.getElementById('stage').textContent='載入失敗。'+(location.protocol==='file:'?'請用 VS Code Live Server 開啟 GAME/index.html。':message);
+      document.querySelector('progress').hidden=true;
+      const button=document.getElementById('retryLoad');
+      button.hidden=false;
+      button.onclick=()=>{const url=new URL(location.href);url.searchParams.set('reload',Date.now());location.replace(url)};
+    };
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show,{once:true});else show();
+  }
+  window.addEventListener('error',e=>{
+    if(status!=='pending')return;
+    if(e.target instanceof HTMLScriptElement)fail('遊戲程式未能載入，請確認遊戲檔案完整。',e.target.src);
+    else if(e instanceof ErrorEvent)fail('遊戲程式啟動時發生錯誤。',e.error||e.message);
+  },true);
+  return {fail,get pending(){return status==='pending'},finish(){
+    if(status!=='pending')return;
+    clearTimeout(timer);status='ready';document.getElementById('loading').hidden=true;
+  }};
+})();
+</script>  <script type="module" crossorigin src="./assets/index-COzLrW5S.js"></script>
+</head><body>
+<div id="app"></div>
+<header><strong>三寶駕駛模擬器</strong><span id="street">明德路</span></header>
+<nav><span>畫質</span><button data-q="low">低</button><button data-q="medium">中</button><button data-q="high">高</button></nav>
+<div id="dash"><i id="left">◀</i><span id="speed">0</span><small>km/h</small><i id="right">▶</i></div>
+
+<footer><kbd>W S</kbd>油門 / 煞車倒車 <kbd>A D</kbd>轉向 <kbd>Q E</kbd>方向燈 <kbd>C</kbd>視角 <kbd>T</kbd>復位 <kbd>滑鼠拖曳</kbd>左右看</footer>
+<div id="loading"><strong>三寶駕駛模擬器</strong><span id="stage">正在載入市區場景……</span><progress max="1" value="0"></progress><button id="retryLoad" hidden>重新載入</button></div></body></html>
